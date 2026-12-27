@@ -68,7 +68,7 @@ public final class PlayerService extends Service {
         Player.Item it = p.current();
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        b.setSmallIcon(R.drawable.ic_note).setContentTitle(it == null ? "Surco" : it.title).setContentText(it == null ? "" : it.artist)
+        b.setSmallIcon(R.drawable.ic_note).setContentTitle(it == null ? "Auren" : it.title).setContentText(it == null ? "" : it.artist)
             .setContentIntent(open).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(p.playing())
             .addAction(action(R.drawable.ic_prev, "Anterior", "prev"))
             .addAction(p.playing() ? action(R.drawable.ic_pause, "Pausar", "toggle") : action(R.drawable.ic_play, "Reproducir", "toggle"))

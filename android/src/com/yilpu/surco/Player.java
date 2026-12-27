@@ -62,7 +62,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     private Player(Context c) {
         ctx = c;
         am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
-        session = new MediaSession(c, "Surco");
+        session = new MediaSession(c, "Auren");
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { resume(); }

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Surco</title>
+<title>Auren</title>
 <meta name="claude:search" content="Reproductor de música personal que funciona sin conexión. La persona importa sus archivos de audio, quedan guardados en el dispositivo, y los escucha por álbum, artista o lista, con cola, letras, favoritas y temporizador. Diseño minimalista claro y oscuro, con mini reproductor flotante. Offline music player, reproductor MP3, biblioteca musical.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Surco"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Auren"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
@@ -198,7 +198,7 @@ async function demo(){if(busy)return;busy=1;toast('Creando muestras…',1);
   const tone=(m,at,d,g,ty)=>{const a=o.createOscillator(),v=o.createGain();a.type=ty;a.frequency.value=261.63*2**(m/12);v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(g,at+.02);v.gain.exponentialRampToValueAtTime(.0005,at+d);a.connect(v).connect(o.destination);a.start(at);a.stop(at+d)};
   for(let i=0;i<n;i++){const c=ch[(i>>3)%4];tone(c[[0,2,1,3,2,1,3,2][i%8]]+(k===1?0:12),i*q,q*3,.13,w);if(i%8===0){tone(c[0]-12,i*q,q*8,.24,'sine');c.forEach(m=>tone(m,i*q,q*8,.05,'sine'))}}
   const d=(await o.startRendering()).getChannelData(0),b=new DataView(new ArrayBuffer(44+d.length*2)),ws=(p,s)=>[...s].forEach((c,i)=>b.setUint8(p+i,c.charCodeAt(0)));ws(0,'RIFF');b.setUint32(4,36+d.length*2,true);ws(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);ws(36,'data');b.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
-  const blob=new Blob([b.buffer],{type:'audio/wav'}),id=uid(),s={id,src:'demo'+k,base:'',title:t,artist:'Surco',aa:'',album:'Muestras',track:k+1,disc:0,year:'',lyrics:'',dur:len,size:blob.size,at:Date.now()+k,fav:0,plays:0,art:'',q:{f:'WAV',b:16,sr:R}};if(NAT)s.ref=NAT.save('wav',await b64(blob));else await put('files',id,blob);await put('songs',id,s);S.set(id,s)}toast('Listo: 3 muestras')}catch(e){console.warn(e);toast('No se pudieron crear las muestras')}
+  const blob=new Blob([b.buffer],{type:'audio/wav'}),id=uid(),s={id,src:'demo'+k,base:'',title:t,artist:'Auren',aa:'',album:'Muestras',track:k+1,disc:0,year:'',lyrics:'',dur:len,size:blob.size,at:Date.now()+k,fav:0,plays:0,art:'',q:{f:'WAV',b:16,sr:R}};if(NAT)s.ref=NAT.save('wav',await b64(blob));else await put('files',id,blob);await put('songs',id,s);S.set(id,s)}toast('Listo: 3 muestras')}catch(e){console.warn(e);toast('No se pudieron crear las muestras')}
  busy=0;sortSongs();render()}
 
 /* ---------- reproducción ---------- */
@@ -233,7 +233,7 @@ const ms=NAT?null:navigator.mediaSession;function pos(){try{if(isFinite(au.durat
 const H={play:()=>au.play(),pause:()=>au.pause(),previoustrack:prev,nexttrack:()=>next(),seekto:d=>{au.currentTime=d.seekTime;pos()}};if(ms)for(const k in H)try{ms.setActionHandler(k,H[k])}catch{}
 
 /* ---------- pintar reproductor ---------- */
-function paint(){const s=now();$('mini').hidden=!s;if(!s){document.title='Surco';mark();return}
+function paint(){const s=now();$('mini').hidden=!s;if(!s){document.title='Auren';mark();return}
  $('mini').innerHTML=`<button class="o" data-a="open" aria-label="Abrir reproductor">${art(s)}<span class="t">${esc(s.title)}<span class="t s" style="font-weight:400">${esc(s.artist)}</span></span></button><button class="ib" data-a="toggle" id="mp"></button><button class="ib" data-a="next" aria-label="Siguiente">${fi('next')}</button>`;
  $('big').innerHTML=art(s);$('nt').textContent=s.title;$('na').textContent=s.artist;$('tq').textContent=qtxt(s);$('np').style.setProperty('--c',tint(s));fav();paintTime();paintState();paintEx();mark();if(pane)paintPane();
  if(ms&&window.MediaMetadata){const a=A.get(s.art);try{ms.metadata=new MediaMetadata({title:s.title,artist:s.artist,album:s.album,artwork:a?[{src:a.url??=URL.createObjectURL(a.blob),sizes:'512x512',type:'image/jpeg'}]:[]})}catch{}}}
@@ -282,7 +282,7 @@ const VW={
 function results(){const q=norm(qry).trim();if(!q){const p=songs.filter(s=>s.last).sort((a,b)=>b.last-a.last).slice(0,20);return p.length?'<h2 style="margin-top:14px">Escuchado hace poco</h2>'+rows(p):none(`Busca entre tus ${n$(songs.length,'canción','canciones')}.`)}
  const w=q.split(/\s+/),r=songs.filter(s=>{const t=norm(s.title+' '+s.artist+' '+s.album+' '+s.aa);return w.every(x=>t.includes(x))}).slice(0,200),al=albums().filter(a=>{const t=norm(a.name+' '+a.who);return w.every(x=>t.includes(x))}).slice(0,6);return(al.length?`<h2 style="margin-top:14px">Álbumes</h2><ul class="grid">${al.map(a=>tile(`data-a="go" data-v="album" data-k="${esc(a.k)}"`,a.cover,a.name,a.who)).join('')}</ul>`:'')+(r.length?'<h2>Canciones</h2>'+rows(r,{album:1}):none('Sin resultados en tu biblioteca.'))}
 function render(){$('main').innerHTML=VW[V.v]();const t=V.v==='search'?'search':/^list/.test(V.v)?'lists':'lib';
- $('tabs').innerHTML='<b>Surco</b>'+[['lib','lib','Biblioteca'],['lists','list','Listas'],['search','search','Buscar'],['artists','mic','Artistas',1],['albums','alb','Álbumes',1],['songs','note','Canciones',1],['favs','heart','Favoritas',1]].map(([v,i,l,w])=>`<button class="${w?'w':''}" data-a="tab" data-v="${v}" ${(matchMedia('(min-width:900px)').matches?V.v===v||(v==='lists'&&V.v==='list')||(v==='albums'&&V.v==='album')||(v==='artists'&&V.v==='artist'):t===v)?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('');mark()}
+ $('tabs').innerHTML='<b>Auren</b>'+[['lib','lib','Biblioteca'],['lists','list','Listas'],['search','search','Buscar'],['artists','mic','Artistas',1],['albums','alb','Álbumes',1],['songs','note','Canciones',1],['favs','heart','Favoritas',1]].map(([v,i,l,w])=>`<button class="${w?'w':''}" data-a="tab" data-v="${v}" ${(matchMedia('(min-width:900px)').matches?V.v===v||(v==='lists'&&V.v==='list')||(v==='albums'&&V.v==='album')||(v==='artists'&&V.v==='artist'):t===v)?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('');mark()}
 
 /* ---------- diálogos ---------- */
 const D=$('dlg'),dlg=h=>{D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0},act=(a,i,t,c='',x='')=>`<button class="act ${c}" data-a="${a}" ${x}>${ic(i)}${t}</button>`;let T=null,TI=-1,tt;
