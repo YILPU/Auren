@@ -13,6 +13,7 @@ import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -51,6 +52,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     volatile int lastDuration;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final AudioManager am;
+    private final WifiManager.WifiLock wifi;
     private Bitmap art;
     private String artId = "";
 
@@ -62,6 +64,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     private Player(Context c) {
         ctx = c;
         am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        wifi = ((WifiManager) c.getSystemService(Context.WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "auren");
         session = new MediaSession(c, "Auren");
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSession.Callback() {
@@ -75,6 +78,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     }
 
     Item current() { return index >= 0 && index < queue.size() ? queue.get(index) : null; }
+    private boolean radio() { Item x = current(); return x != null && x.ref.startsWith("h:"); }
     boolean playing() { return wantPlay; }
     Bitmap artwork() { return art; }
 
@@ -104,6 +108,8 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
         pendingSeek = at;
         lastDuration = 0;
         wantPlay = play && focus();
+        // Una emisora en pausa no descarga nada: se conecta de nuevo al reproducir.
+        if (radio() && !wantPlay) { changed(); return; }
         final MediaPlayer p = new MediaPlayer();
         mp = p;
         try {
@@ -129,7 +135,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
             p.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override public boolean onError(MediaPlayer x, int a, int b) { if (x == mp) failed(); return true; }
             });
-            p.setDataSource(ctx, uri(ctx, it.ref));
+            if (radio()) p.setDataSource(it.ref.substring(2)); else p.setDataSource(ctx, uri(ctx, it.ref));
             p.prepareAsync();
         } catch (Exception e) {
             Log.w("Surco", e);
@@ -144,6 +150,8 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     }
 
     private void finished() {
+        if (radio()) { final int i = index; final MediaPlayer m = mp;
+            main.postDelayed(new Runnable() { public void run() { if (m == mp && i == index && wantPlay) open(i, 0, true); } }, 2500); return; }
         if (stopAfter) {
             stopAfter = false;
             moveTo(index + 1 < queue.size() ? index + 1 : index, false);
@@ -154,7 +162,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     }
 
     private void failed() {
-        boolean was = wantPlay;
+        boolean was = wantPlay && !radio();
         release(); wantPlay = false;
         emit("err");
         if (was && ++errors < 3 && index + 1 < queue.size()) moveTo(index + 1, true); else changed();
@@ -181,7 +189,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     void pause() {
         resumeOnFocus = false;
         wantPlay = false;
-        if (mp != null && ready && mp.isPlaying()) mp.pause();
+        if (radio()) release(); else if (mp != null && ready && mp.isPlaying()) mp.pause();
         changed();
     }
 
@@ -230,6 +238,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     }
 
     private void changed() {
+        if (wantPlay && radio()) { if (!wifi.isHeld()) wifi.acquire(); } else if (wifi.isHeld()) wifi.release();
         if (wantPlay != noisyOn) {
             if (wantPlay) ctx.registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
             else ctx.unregisterReceiver(noisy);

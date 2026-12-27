@@ -5,6 +5,9 @@ Reproductor de música sin conexión, con diseño minimalista.
 - **App web / iPad / PC:** https://yilpu.github.io/Auren/ (instalable desde el navegador)
 - **Android:** [descargar la APK](https://yilpu.github.io/Auren/Auren.apk) (Android 8 o superior)
 
+- **Emisoras:** emisoras colombianas en vivo del directorio abierto [Radio Browser](https://www.radio-browser.info/)
+- **Sincronización:** directa entre dispositivos por WebRTC con [PeerJS](https://peerjs.com/); la música no se guarda en ningún servidor
+
 ## Carpetas
 
 - `docs/`: la interfaz y la app web (GitHub Pages sirve esta carpeta)

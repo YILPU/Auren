@@ -1,6 +1,6 @@
 // Guarda la app en el dispositivo para que abra sin internet.
-const C = 'surco-v3';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const C = 'surco-v4';
+const FILES = ['./', 'index.html', 'peerjs.min.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.apk')) return;
   // Responde al instante desde el dispositivo y actualiza en segundo plano.
   e.respondWith(caches.open(C).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });

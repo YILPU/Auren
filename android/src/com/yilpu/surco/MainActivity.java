@@ -202,11 +202,11 @@ public final class MainActivity extends Activity implements Player.Listener {
         return getContentResolver().openFileDescriptor(Player.uri(this, ref), "r");
     }
 
-    /** Sirve la interfaz (assets) y trozos de los archivos de audio para leer sus etiquetas. Nada sale a internet. */
+    /** Sirve la interfaz (assets) y trozos de los archivos de audio. Internet solo se usa para emisoras y para enlazar dispositivos. */
     private final class Client extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
-            if (!"https".equals(u.getScheme()) || !HOST.equals(u.getHost())) return blank();
+            if (!HOST.equals(u.getHost())) return "https".equals(u.getScheme()) ? null : blank();
             String path = u.getPath() == null ? "" : u.getPath().substring(1);
             try {
                 if (path.equals("f")) {
@@ -221,7 +221,7 @@ public final class MainActivity extends Activity implements Player.Listener {
                         return new WebResourceResponse("application/octet-stream", null, new ByteArrayInputStream(buf, 0, n));
                     } finally { p.close(); }
                 }
-                String t = path.endsWith(".html") ? "text/html" : path.endsWith(".png") ? "image/png" : "application/json";
+                String t = path.endsWith(".html") ? "text/html" : path.endsWith(".js") ? "text/javascript" : path.endsWith(".png") ? "image/png" : "application/json";
                 return new WebResourceResponse(t, t.endsWith("png") ? null : "utf-8", getAssets().open(path));
             } catch (Exception e) { return blank(); }
         }
@@ -303,6 +303,14 @@ public final class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface public String save(String ext, String b64) {
             File f = new File(music(), UUID.randomUUID() + "." + ext.replaceAll("[^a-z0-9]", ""));
             return write(f, b64) ? "f:" + f.getName() : "";
+        }
+        /** Agrega un trozo a un archivo recibido de otro dispositivo. */
+        @JavascriptInterface public boolean append(String ref, String b64) {
+            try {
+                FileOutputStream o = new FileOutputStream(new File(music(), new File(ref.substring(2)).getName()), true);
+                try { o.write(Base64.decode(b64, Base64.DEFAULT)); } finally { o.close(); }
+                return true;
+            } catch (Exception e) { Log.w("Surco", e); return false; }
         }
         @JavascriptInterface public void art(String id, String b64) {
             File d = new File(getFilesDir(), "art"); d.mkdirs();
