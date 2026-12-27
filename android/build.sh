@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 J=/usr/lib/android-sdk/platforms/android-23/android.jar
-CODE=${VERSION_CODE:-3}; NAME=${VERSION_NAME:-1.2}
+CODE=${VERSION_CODE:-4}; NAME=${VERSION_NAME:-1.3}
 rm -rf build; mkdir -p build/{gen,cls,assets,dex}
 cp ../docs/{index.html,peerjs.min.js,manifest.webmanifest,icon-180.png,icon-192.png} build/assets/
 A=(-f -M AndroidManifest.xml -S res -I "$J" --min-sdk-version 26 --target-sdk-version 33 --version-code "$CODE" --version-name "$NAME")

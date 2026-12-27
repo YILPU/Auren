@@ -79,6 +79,15 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
 
     Item current() { return index >= 0 && index < queue.size() ? queue.get(index) : null; }
     private boolean radio() { Item x = current(); return x != null && x.ref.startsWith("h:"); }
+    private boolean podcast() { Item x = current(); return x != null && x.ref.startsWith("p:"); }
+    private boolean remote() { return radio() || podcast(); }
+    private float speed = 1f;
+    void setSpeed(float v) { speed = v; if (mp != null && ready && wantPlay) applySpeed(); publish(); }
+    private void applySpeed() {
+        float v = podcast() ? speed : 1f;
+        try { if (mp.getPlaybackParams().getSpeed() != v) mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(v)); }
+        catch (Exception e) { Log.w("Surco", e); }
+    }
     boolean playing() { return wantPlay; }
     Bitmap artwork() { return art; }
 
@@ -109,7 +118,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
         lastDuration = 0;
         wantPlay = play && focus();
         // Una emisora en pausa no descarga nada: se conecta de nuevo al reproducir.
-        if (radio() && !wantPlay) { changed(); return; }
+        if (remote() && !wantPlay) { changed(); return; }
         final MediaPlayer p = new MediaPlayer();
         mp = p;
         try {
@@ -121,7 +130,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
                     if (x != mp) return;
                     ready = true; lastDuration = Math.max(0, x.getDuration());
                     if (pendingSeek > 0) x.seekTo(pendingSeek);
-                    if (wantPlay) { x.start(); errors = 0; }
+                    if (wantPlay) { x.start(); applySpeed(); errors = 0; }
                     pendingSeek = 0;
                     changed();
                 }
@@ -135,7 +144,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
             p.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override public boolean onError(MediaPlayer x, int a, int b) { if (x == mp) failed(); return true; }
             });
-            if (radio()) p.setDataSource(it.ref.substring(2)); else p.setDataSource(ctx, uri(ctx, it.ref));
+            if (remote()) p.setDataSource(it.ref.substring(2)); else p.setDataSource(ctx, uri(ctx, it.ref));
             p.prepareAsync();
         } catch (Exception e) {
             Log.w("Surco", e);
@@ -162,7 +171,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     }
 
     private void failed() {
-        boolean was = wantPlay && !radio();
+        boolean was = wantPlay && !remote();
         release(); wantPlay = false;
         emit("err");
         if (was && ++errors < 3 && index + 1 < queue.size()) moveTo(index + 1, true); else changed();
@@ -173,16 +182,17 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
 
     void skip(int d) {
         if (queue.isEmpty()) return;
+        if (podcast()) { seek(Math.max(0, position() + (d < 0 ? -15000 : 30000))); return; }
         if (d < 0 && position() > 3000) { seek(0); return; }
         moveTo((index + d + queue.size()) % queue.size(), wantPlay);
     }
 
     void resume() {
         if (current() == null) return;
-        if (mp == null) { open(index, 0, true); return; }
+        if (mp == null) { open(index, pendingSeek, true); return; }
         if (!focus()) return;
         wantPlay = true;
-        if (ready) mp.start();
+        if (ready) { mp.start(); applySpeed(); }
         changed();
     }
 
@@ -238,7 +248,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     }
 
     private void changed() {
-        if (wantPlay && radio()) { if (!wifi.isHeld()) wifi.acquire(); } else if (wifi.isHeld()) wifi.release();
+        if (wantPlay && remote()) { if (!wifi.isHeld()) wifi.acquire(); } else if (wifi.isHeld()) wifi.release();
         if (wantPlay != noisyOn) {
             if (wantPlay) ctx.registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
             else ctx.unregisterReceiver(noisy);
@@ -268,7 +278,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
         session.setPlaybackState(new PlaybackState.Builder()
             .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
                 | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_SEEK_TO)
-            .setState(wantPlay ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, position(), wantPlay && ready ? 1f : 0f).build());
+            .setState(wantPlay ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, position(), wantPlay && ready ? (podcast() ? speed : 1f) : 0f).build());
         session.setActive(current() != null);
     }
 

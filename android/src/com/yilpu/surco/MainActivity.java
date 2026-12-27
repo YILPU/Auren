@@ -250,6 +250,7 @@ public final class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface public void stop() { main.post(new Runnable() { public void run() { player.stop(); } }); }
         @JavascriptInterface public void seek(final int ms) { main.post(new Runnable() { public void run() { player.seek(ms); } }); }
         @JavascriptInterface public void sleep(final int ms) { main.post(new Runnable() { public void run() { player.sleep(ms); } }); }
+        @JavascriptInterface public void speed(final float v) { main.post(new Runnable() { public void run() { player.setSpeed(v); } }); }
         @JavascriptInterface public int pos() { return onMain(new Callable<Integer>() { public Integer call() { return player.position(); } }, 0); }
         @JavascriptInterface public String state() { return onMain(new Callable<String>() { public String call() { return player.state(true).toString(); } }, "{}"); }
 

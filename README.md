@@ -6,6 +6,7 @@ Reproductor de música sin conexión, con diseño minimalista.
 - **Android:** [descargar la APK](https://yilpu.github.io/Auren/Auren.apk) (Android 8 o superior)
 
 - **Emisoras:** emisoras colombianas en vivo del directorio abierto [Radio Browser](https://www.radio-browser.info/)
+- **Podcasts:** los más escuchados en Colombia según Apple Podcasts, con búsqueda y episodios
 - **Sincronización:** directa entre dispositivos por WebRTC con [PeerJS](https://peerjs.com/); la música no se guarda en ningún servidor
 
 ## Carpetas
